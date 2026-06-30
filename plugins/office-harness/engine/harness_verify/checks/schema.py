@@ -19,7 +19,7 @@ import re
 from pathlib import Path
 
 from ..sources import find_heading, parse_markdown_table
-from .base import ESCALATE, FIXABLE, CheckResult, Finding
+from .base import ESCALATE, FIXABLE, CheckResult, Finding, clip
 
 
 def run(cfg: dict, output_text: str, base_dir: Path, now=None) -> CheckResult:
@@ -110,7 +110,7 @@ def _document_patterns(cfg, output_text, result):
             result.add(Finding(
                 "schema", FIXABLE, "FORBIDDEN",
                 f"{spec.get('label', spec['pattern'])}: {len(hits)} occurrence(s) "
-                f"found (e.g. {hits[0]!r}) — remove it"))
+                f"found (e.g. {clip(hits[0])}) — remove it"))
         else:
             result.audit.append(f"  no {spec.get('label', spec['pattern'])} ✓")
 

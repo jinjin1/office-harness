@@ -59,6 +59,7 @@ Pick a folder name (default: a slug of the task, e.g. `pm-metrics/`). Create it 
 2. **Copy templates** from `${CLAUDE_PLUGIN_ROOT}/templates/` into `<folder>/`:
    `GOAL.md`, `harness.config.json`, `EVAL.md`, `CLAUDE.md`, and **`HOWTO.md`** (fill the obvious fields from the interview; leave `<...>` placeholders for the next steps). **Render the prose in the user's language** — the bundled templates are EN+KO reference; the user's scaffolded copy should read in their language, keeping field names, config keys, verdict strings, and file paths in English.
 3. **Create** `data/`, `runs/`, `fallback/` subfolders. Tell the user to drop their exported source file into `data/`.
+   - **Copy `${CLAUDE_PLUGIN_ROOT}/templates/.gitignore` into `<folder>/.gitignore`** (it's a dotfile, so name it explicitly). This keeps `data/`, `runs/`, `ship/`, the dashboard, and any `.eml`/`.pdf` out of git — those hold real email/customer/people data once `/harness-pull` runs, and the target user is a non-engineer who may scaffold inside a git repo. **Privacy default: personal data never gets committed by accident.** Mention they can un-ignore a line if they deliberately want to version synthetic data or share run records.
 4. Write the **Router Verdict** as a comment block at the top of `GOAL.md`.
 5. **Fill `HOWTO.md`** with the task name, the actual file/source/output paths, and the reusable per-cycle prompt — this is the user's durable, plain-language guide (point them to it whenever they're unsure how to drive the harness).
 

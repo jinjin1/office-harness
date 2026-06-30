@@ -43,6 +43,27 @@ deterministic **verifier** and a separated **evaluator** — never by the model'
 | `runs/` | 산출물 + 런 기록(JSON) |
 | `dashboard.html` | 관제 화면 — `/harness-dashboard`로 갱신 |
 
+## 데이터와 프라이버시 / Data & privacy
+
+이 폴더에는 **실제 개인정보가 담깁니다.** `data/`(떠온 이메일·고객·사람 데이터),
+`runs/`(런 기록), `ship/`(공유용 산출물·이메일 초안)는 당신의 correspondent·고객·
+동료의 정보를 그대로 보관합니다. 그래서:
+
+- **폴더를 비공개로 두세요.** 함께 들어 있는 `.gitignore`가 `data/`·`runs/`·`ship/`·
+  `dashboard.html`·`*.eml`·`*.pdf`를 git에서 제외합니다 — 실수로 커밋·공개되지 않게.
+  (합성 예시 데이터를 일부러 버전 관리하려면 해당 줄만 지우면 됩니다.)
+- **오래된 스냅샷은 정리하세요.** 재현성 때문에 날짜별 스냅샷을 남기지만, 더 필요 없는
+  과거 주기의 `data/`·`runs/`는 주기적으로 지우세요(삭제 요청을 받았을 때도).
+- **`ship`의 `.eml`은 *초안*입니다 — 자동 발송하지 않습니다.** 당신이 직접 열어서
+  보내세요. 받는사람을 다시 확인하세요(원래 출처보다 넓은 청중에게 가지 않도록).
+
+This folder holds **real personal data** — `data/` (pulled email/customer/people
+data), `runs/` (run records), `ship/` (shareable artifacts + the email draft).
+Keep it private: the bundled `.gitignore` keeps those out of git so you never
+commit them by accident; prune old snapshots you no longer need; and remember the
+`.eml` is a **draft you send yourself** — double-check the recipient so it doesn't
+reach a wider audience than the source did.
+
 ## 직접 돌리고 싶을 때 / Run it yourself
 
 ```bash

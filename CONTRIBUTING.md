@@ -37,6 +37,28 @@ Python 3 runs, including CI, with no install step.
 5. **CONVERGED is the only green.** Don't let CAPPED/ESCALATE/AWAITING_HUMAN render
    as done anywhere.
 
+## Trust boundaries (threat model)
+A harness folder is **owned by the person who runs it.** `harness.config.json`,
+`sources.json`, the `data/` snapshots, and `runs/` records are treated as
+*trusted, owner-authored* inputs — but the engine still defends the two places
+where untrusted content actually flows in:
+- **Connector content is attacker-influenceable.** Anyone can email/message the
+  user, so the deliverable body (and anything pulled into `data/`) is hostile by
+  default. Shipped HTML scheme-allowlists links (no `javascript:`/`data:` hrefs),
+  and findings cap source-derived values (`base.clip`) so a row/body can't dump
+  unbounded content into a persisted record.
+- **Source paths are contained.** Every config-declared source resolves through
+  `sources.resolve_source`, which refuses absolute paths and `..` escapes — a
+  config can't read files outside the harness root (this also guards ship's
+  re-verify, which re-runs the checks against the shipping bytes).
+
+What is **not** hardened, by design: a hostile *config* author. Config-supplied
+regexes (`anchor_pattern`, `require_anchor_if`, schema `*_patterns`) are run as
+written; a pathological pattern can cause catastrophic backtracking (ReDoS), and
+there is no clean stdlib-only way to time-bound a regex. **Don't run a harness
+folder you got from an untrusted source.** If you add a feature that consumes a
+new untrusted input, treat it like connector content above and add a test.
+
 ## Adding a verifier check
 1. Add `engine/harness_verify/checks/<name>.py` exposing
    `run(cfg, output_text, base_dir, now) -> CheckResult`.

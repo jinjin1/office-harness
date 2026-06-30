@@ -26,6 +26,19 @@ def severity_name(level: int) -> str:
     return _SEVERITY_NAME.get(level, str(level))
 
 
+def clip(value, limit: int = 48) -> str:
+    """A length-capped repr of a source-derived value, for finding messages.
+
+    Findings get persisted to run records and rendered on the dashboard, so an
+    offending cell/match must not dump an unbounded row or body (potential PII)
+    into a long-lived, possibly-shared artifact. Keep enough to identify the
+    problem; cap the rest. (Run records can still hold short source fragments —
+    the scaffolded .gitignore keeps the folder out of git.)
+    """
+    s = repr(value)
+    return s if len(s) <= limit else s[:limit] + "…"
+
+
 @dataclass
 class Finding:
     """One thing the verifier noticed. ``severity`` drives the exit code."""

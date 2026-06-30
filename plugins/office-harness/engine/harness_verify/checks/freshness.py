@@ -16,7 +16,7 @@ import datetime as _dt
 import hashlib
 from pathlib import Path
 
-from ..sources import SourceError, load_csv_rows, load_json
+from ..sources import SourceError, load_csv_rows, load_json, resolve_source
 from .base import ESCALATE, CheckResult, Finding
 
 
@@ -31,7 +31,7 @@ def resolve(cfg: dict, base_dir: Path):
     joins = list(cfg.get("joins", []))
     manifest = cfg.get("manifest")
     if manifest:
-        data = load_json(base_dir / manifest)
+        data = load_json(resolve_source(base_dir, manifest))
         if isinstance(data, dict):
             sources += data.get("sources", [])
             joins += data.get("joins", [])
@@ -50,7 +50,11 @@ def run(cfg: dict, output_text: str, base_dir: Path, now=None) -> CheckResult:
         return result
 
     for src in sources:
-        path = base_dir / src["path"]
+        try:
+            path = resolve_source(base_dir, src["path"])
+        except SourceError as exc:
+            result.add(Finding("freshness", ESCALATE, "SOURCE-MISSING", str(exc)))
+            continue
         if not path.exists():
             result.add(Finding("freshness", ESCALATE, "SOURCE-MISSING",
                                f"declared source {src['path']!r} not found"))
@@ -98,8 +102,8 @@ def _check_join(join, base_dir, result):
                            f"{sorted(_KNOWN_CARDINALITIES)}"))
         return
     try:
-        left, _ = load_csv_rows(base_dir / join["left"])
-        right, _ = load_csv_rows(base_dir / join["right"])
+        left, _ = load_csv_rows(resolve_source(base_dir, join["left"]))
+        right, _ = load_csv_rows(resolve_source(base_dir, join["right"]))
     except Exception as exc:
         result.add(Finding("freshness", ESCALATE, "JOIN-SOURCE-ERROR", str(exc)))
         return

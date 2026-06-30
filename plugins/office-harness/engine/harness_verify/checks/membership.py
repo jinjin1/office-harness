@@ -25,8 +25,9 @@ import hashlib
 import re
 from pathlib import Path
 
-from ..sources import load_json, parse_markdown_table, to_number
-from .base import ESCALATE, CheckResult, Finding
+from ..sources import (SourceError, load_json, parse_markdown_table,
+                       resolve_source, to_number)
+from .base import ESCALATE, CheckResult, Finding, clip
 
 
 def run(cfg: dict, output_text: str, base_dir: Path, now=None) -> CheckResult:
@@ -52,10 +53,11 @@ def run(cfg: dict, output_text: str, base_dir: Path, now=None) -> CheckResult:
             value = cells[col]
             seen += 1
             if value not in allowed:
+                shown = clip(value)   # cap both message and locus (both persist)
                 result.add(Finding(
                     "membership", ESCALATE, "OOV",
-                    f"value {value!r} not in signed vocabulary "
-                    f"{sorted(allowed)}", value))
+                    f"value {shown} not in signed vocabulary "
+                    f"{sorted(allowed)}", shown))
         result.audit.append(
             f"  membership: {seen} value(s) checked against "
             f"{len(allowed)}-term vocabulary")
@@ -63,8 +65,14 @@ def run(cfg: dict, output_text: str, base_dir: Path, now=None) -> CheckResult:
     # (B) definition-version integrity
     dv = cfg.get("definition_version")
     if dv:
-        defs_path = base_dir / dv["defs_file"]
-        if not defs_path.exists():
+        try:
+            defs_path = resolve_source(base_dir, dv["defs_file"])
+        except SourceError as exc:
+            defs_path = None
+            result.add(Finding("membership", ESCALATE, "DEFS-MISSING", str(exc)))
+        if defs_path is None:
+            pass
+        elif not defs_path.exists():
             result.add(Finding("membership", ESCALATE, "DEFS-MISSING",
                                f"signed defs file {dv['defs_file']!r} not found"))
         else:
@@ -103,7 +111,11 @@ def _disclosed_definition(disc, output_text, base_dir, result):
     Divergence ⇒ DEF-VALUE-TAMPER (ESCALATE); a key the report never discloses
     is simply skipped (absence is not tampering).
     """
-    defs_path = base_dir / disc["defs_file"]
+    try:
+        defs_path = resolve_source(base_dir, disc["defs_file"])
+    except SourceError as exc:
+        result.add(Finding("membership", ESCALATE, "DEFS-MISSING", str(exc)))
+        return
     if not defs_path.exists():
         result.add(Finding("membership", ESCALATE, "DEFS-MISSING",
                            f"signed defs file {disc['defs_file']!r} not found"))

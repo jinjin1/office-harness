@@ -1,0 +1,13 @@
+{
+  "def_version": "v1",
+  "_note": "Human-signed definitions. The agent must NOT edit this file. Changing a weight requires a version bump + a new signed sha256 in harness.config.json, else the verifier fails with DEF-VERSION-MISMATCH.",
+  "stage_vocabulary": ["Prospect", "Qualified", "Proposal", "Negotiation", "ClosedWon", "ClosedLost"],
+  "stage_weights": {
+    "Prospect": 0.10,
+    "Qualified": 0.25,
+    "Proposal": 0.50,
+    "Negotiation": 0.75,
+    "ClosedWon": 1.00,
+    "ClosedLost": 0.00
+  }
+}

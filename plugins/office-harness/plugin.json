@@ -1,0 +1,10 @@
+{
+  "name": "office-harness",
+  "version": "0.1.0",
+  "description": "A harness for office work. Talk to Claude Code to define a recurring task, then build a 6-element control harness (GOAL contract + declarative verifier + rubric + typed-verdict loop) that decides 'done' by two gates — a deterministic verifier and a separated evaluator — never by the model's self-report.",
+  "author": {
+    "name": "Yongjin Jin"
+  },
+  "license": "MIT",
+  "keywords": ["agent-harness", "verification", "office", "product-management", "eval", "autonomy"]
+}

@@ -1,0 +1,26 @@
+{
+  "name": "sales-pipeline-weekly",
+  "router_bucket": "C",
+  "description": "Weekly weighted-pipeline summary. Bucket C: value = classification within a signed set/definition. The Stage column must come from a signed vocabulary and the weights live in a signed defs.json; the weighted total is definition-dependent (disclosed-basis, not silently recomputed).",
+  "output": "runs/2026-W26-pipeline.md",
+  "checks": ["schema", "membership"],
+
+  "schema": {
+    "required_headings": ["Pipeline by stage"],
+    "tables": [
+      {"heading": "Pipeline by stage", "columns": 3, "label_col": 0}
+    ]
+  },
+
+  "membership": {
+    "vocabularies": [
+      {"heading": "Pipeline by stage", "col": 0,
+       "allowed": ["Prospect", "Qualified", "Proposal", "Negotiation", "ClosedWon", "ClosedLost"]}
+    ],
+    "definition_version": {
+      "defs_file": "defs.json",
+      "expected_sha256": "5adba7a13d3663cb989eca310841cca24f0a7548d9d426e5d0a66886e4234c0f",
+      "version": "v1"
+    }
+  }
+}

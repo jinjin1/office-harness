@@ -1,0 +1,20 @@
+{
+  "name": "office-harness",
+  "owner": {
+    "name": "Yongjin Jin"
+  },
+  "metadata": {
+    "description": "A harness for office work — build verifiable agent harnesses for recurring office tasks, the way gstack does for code.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "office-harness",
+      "source": "./plugins/office-harness",
+      "description": "Conversationally build a 6-element control harness (GOAL contract + declarative verifier + rubric + typed loop + dashboard + learned rules) for a recurring office task. 사무 업무용 검증가능 에이전트 하니스를 대화로 구축.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": ["agent", "harness", "verification", "office", "pm", "eval", "autonomy"]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "ux-research-synthesis",
+  "router_bucket": "B",
+  "description": "Onboarding interview synthesis. Bucket B: value = prose faithful to a source. Verified by citation-span traceability + coverage + schema.",
+  "output": "runs/2026-06-synthesis.md",
+  "checks": ["schema", "coverage", "citation"],
+
+  "schema": {
+    "required_headings": ["Top themes", "Coverage map"],
+    "tables": [
+      {"heading": "Coverage map", "columns": 2, "label_col": 0}
+    ]
+  },
+
+  "coverage": {
+    "source": "data/themes.csv",
+    "format": "csv",
+    "key_field": "theme_id",
+    "filters": [{"field": "priority", "op": "==", "value": "High"}]
+  },
+
+  "citation": {
+    "snapshots": ["data/interviews.md"],
+    "min_verbatim": 12,
+    "exclude_heading": "Coverage map"
+  }
+}

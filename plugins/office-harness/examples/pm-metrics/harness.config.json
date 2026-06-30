@@ -1,0 +1,39 @@
+{
+  "name": "pm-metrics-weekly",
+  "router_bucket": "A",
+  "description": "Weekly product-metrics review. Bucket A: value = numbers recomputable from a CSV snapshot.",
+  "output": "runs/2026-W26.md",
+  "checks": ["schema", "numeric_recompute"],
+
+  "schema": {
+    "required_headings": ["Verification Table"],
+    "tables": [
+      {
+        "heading": "Verification Table",
+        "columns": 3,
+        "min_rows": 6,
+        "max_rows": 6,
+        "label_col": 0,
+        "required_labels": ["DAU", "가입 전환율", "활성화율", "W1 리텐션", "NPS", "MRR"]
+      }
+    ]
+  },
+
+  "numeric_recompute": {
+    "source": "data/metrics.csv",
+    "key_column": "week",
+    "current": "2026-W26",
+    "previous": "2026-W25",
+    "direction_screen": true,
+    "claim_table": {"heading": "Verification Table", "label_col": 0, "value_col": 1, "wow_col": 2},
+    "tolerance": {"count": 5.0, "ratio": 0.15, "points": 0.15, "wow": 0.15},
+    "metrics": [
+      {"label": "DAU",        "formula": "dau",                                                  "kind": "count",  "wow": "pct"},
+      {"label": "가입 전환율", "formula": "new_signups / signup_visits * 100",                     "kind": "ratio",  "wow": "pp"},
+      {"label": "활성화율",    "formula": "activated_users / new_signups * 100",                   "kind": "ratio",  "wow": "pp"},
+      {"label": "W1 리텐션",   "formula": "w1_retained / w1_cohort * 100",                         "kind": "ratio",  "wow": "pp"},
+      {"label": "NPS",        "formula": "(nps_promoters - nps_detractors) / nps_responses * 100", "kind": "points", "wow": "abs"},
+      {"label": "MRR",        "formula": "mrr_usd",                                               "kind": "count",  "wow": "pct"}
+    ]
+  }
+}

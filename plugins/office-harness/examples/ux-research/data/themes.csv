@@ -1,0 +1,6 @@
+theme_id,theme,priority
+T1,onboarding friction,High
+T2,SSO setup pain,High
+T3,mobile usability,High
+T4,pricing gate for invites,Medium
+T5,CSV import robustness,Medium

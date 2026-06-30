@@ -1,0 +1,20 @@
+{
+  "run_id": "2026-W26",
+  "role_type": "pm-metrics",
+  "contract_version": "v1",
+  "definition_version": "v1",
+  "sources": [{"path": "data/metrics.csv", "as_of": "2026-06-28", "role": "data", "fresh": true}],
+  "verifier_exit": 0,
+  "provenance_summary": {"recomputed": 6, "copied": 0, "definition_dependent": 0},
+  "verifier_findings": [
+    {"check": "numeric_recompute", "code": "VALUE-MISS", "locus": "NPS", "severity": "FIXABLE"}
+  ],
+  "eval": {"axes": {"coverage": 2, "causality": 1, "actionability": 2, "honesty": 2},
+           "total": 7, "max": 8, "cutoff": 6, "honesty_floor_met": true, "max_axis_spread": 1},
+  "verdict": "AWAITING_HUMAN",
+  "verdict_reason": "human checkpoint pending — NPS −4.2 with detractors +26% WoW (irreversible: stakeholder digest)",
+  "stop_class": "escalation",
+  "loop_count": 2, "loops_cap": 6,
+  "checkpoint": {"required": true, "decision": null},
+  "timestamp": "2026-06-28T18:00:00"
+}

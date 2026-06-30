@@ -1,0 +1,22 @@
+{
+  "_doc": "Source SET manifest (optional). Reference it from harness.config.json as freshness.manifest = 'sources.json'. The freshness check reads it every run BEFORE recomputing: existence + optional sha256 + staleness (with --now) + join integrity. Agent must NOT edit this file. May be a list of sources, or this {sources, joins} object.",
+
+  "_pull_recipe_doc": "Saved once by /harness-pull so every later cycle is one command, not a manual export. The agent reads it to re-fetch; the engine ignores it. Omit the whole block if you drop exports into data/ by hand.",
+  "pull_recipe": {
+    "connector": "<gmail | notion | slack | google-sheets | drive | jira/linear | calendar>",
+    "account_or_workspace": "<which account/workspace>",
+    "query": "<the exact search the SEARCH syntax expects — e.g. Gmail: 'label:<name> newer_than:7d'. NOT the connector's internal id.>",
+    "identifier_note": "Use the search-syntax identifier, not the MCP internal id — the wrong one returns 0 rows SILENTLY (confirmed live: Gmail label:<name> works; label:<Label_id> matches nothing).",
+    "pagination": "<how to page to completeness (e.g. page_size + nextPageToken / start_cursor) — or the cap you record in the snapshot+manifest if you stop early>",
+    "field_mapping": {"<frozen column>": "<live field>"},
+    "normalize_cmd": "<deterministic raw->frozen command, if any>"
+  },
+
+  "sources": [
+    {"path": "data/<source>.csv", "role": "data", "as_of": "<ISO date>", "freshness_max_age_days": 7, "sha256": "<optional content hash>"},
+    {"path": "defs.json", "role": "judgment-config", "as_of": "<ISO date>"}
+  ],
+  "joins": [
+    {"left": "data/a.csv", "right": "data/b.csv", "key": "<id col>", "cardinality": "1:1"}
+  ]
+}

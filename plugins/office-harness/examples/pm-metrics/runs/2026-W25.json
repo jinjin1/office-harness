@@ -1,0 +1,20 @@
+{
+  "run_id": "2026-W25",
+  "role_type": "pm-metrics",
+  "contract_version": "v1",
+  "definition_version": "v1",
+  "sources": [{"path": "data/metrics.csv", "as_of": "2026-06-21", "role": "data", "fresh": true}],
+  "verifier_exit": 0,
+  "provenance_summary": {"recomputed": 6, "copied": 0, "definition_dependent": 0},
+  "verifier_findings": [
+    {"check": "numeric_recompute", "code": "VALUE-MISS", "locus": "NPS", "severity": "FIXABLE"}
+  ],
+  "eval": {"axes": {"coverage": 2, "causality": 2, "actionability": 2, "honesty": 2},
+           "total": 8, "max": 8, "cutoff": 6, "honesty_floor_met": true, "max_axis_spread": 0},
+  "verdict": "CONVERGED",
+  "verdict_reason": "both gates pass, no new findings",
+  "stop_class": "convergence",
+  "loop_count": 2, "loops_cap": 6,
+  "checkpoint": {"required": false},
+  "timestamp": "2026-06-21T18:00:00"
+}

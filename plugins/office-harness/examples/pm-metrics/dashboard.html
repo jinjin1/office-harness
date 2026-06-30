@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pm-metrics — weekly review — harness dashboard</title>
+<style>
+  :root { --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --human:#8250df;
+           --bg:#fff; --fg:#1f2328; --muted:#656d76; --line:#d0d7de; --card:#f6f8fa; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0d1117; --fg:#e6edf3; --muted:#8b949e; --line:#30363d; --card:#161b22; } }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--fg);
+          font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  h1 { font-size:20px; margin:0 0 2px; } h2 { font-size:15px; margin:0 0 10px; }
+  .row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
+           padding:16px; margin-bottom:16px; }
+  .stats { display:flex; gap:24px; flex-wrap:wrap; }
+  .stat .num { font-size:26px; font-weight:700; } .stat .lbl { color:var(--muted); font-size:12px; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; color:#fff;
+           font-weight:600; font-size:12px; }
+  .pill.ok { background:var(--ok); } .pill.warn { background:var(--warn); }
+  .pill.bad { background:var(--bad); } .pill.human { background:var(--human); }
+  table { width:100%; border-collapse:collapse; }
+  th,td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; }
+  .center { text-align:center; } .small { font-size:11px; } .muted { color:var(--muted); }
+  .badge { font-size:11px; padding:2px 8px; border-radius:6px; border:1px solid var(--line); }
+  .ok-bg { background:rgba(26,127,55,.12); } .bad-bg { background:rgba(207,34,46,.12); }
+  .meter { font-size:11px; padding:1px 6px; border-radius:5px; background:rgba(0,0,0,.05);
+            border:1px solid var(--line); }
+  .meter.at-cap { color:#fff; background:var(--warn); border-color:var(--warn); }
+  .human-card { border-color:var(--human); }
+  ul { margin:6px 0 0; padding-left:18px; } li { margin:3px 0; }
+</style></head>
+<body>
+  <div class="row" style="justify-content:space-between">
+    <div><h1>pm-metrics — weekly review</h1></div>
+    <div>latest: <span class="pill human">AWAITING_HUMAN</span></div>
+  </div>
+  <section class="card"><div class="stats">
+    <div class="stat"><div class="num">4</div><div class="lbl">runs</div></div>
+    <div class="stat"><div class="num">75%</div><div class="lbl">CONVERGED</div></div>
+    <div class="stat"><div class="num">25%</div><div class="lbl">escalation rate</div></div>
+    <div class="stat"><div class="num">3/0/0/1</div>
+      <div class="lbl">conv / cap / esc / human</div></div>
+    <div class="stat"><svg viewBox="0 0 128 60" width="128" height="60" role="img" aria-label="eval totals by run"><rect x="0" y="8" width="26" height="52" rx="3" fill="#1a7f37"><title>2026-W23: CONVERGED · eval 7/8</title></rect><rect x="32" y="8" width="26" height="52" rx="3" fill="#1a7f37"><title>2026-W24: CONVERGED · eval 7/8</title></rect><rect x="64" y="0" width="26" height="60" rx="3" fill="#1a7f37"><title>2026-W25: CONVERGED · eval 8/8</title></rect><rect x="96" y="8" width="26" height="52" rx="3" fill="#8250df"><title>2026-W26: AWAITING_HUMAN · eval 7/8</title></rect></svg><div class="lbl">eval total by run</div></div>
+  </div></section>
+  <section class='card human-card'><h2>⏳ Human queue (1)</h2><ul><li><span class='mono'>2026-W26</span> — human checkpoint pending — NPS −4.2 with detractors +26% WoW (irreversible: stakeholder digest)</li></ul></section>
+  <section class="card"><h2>Runs</h2>
+  <table><thead><tr><th>run</th><th>verdict</th><th>verifier</th><th>eval</th>
+    <th>provenance</th><th>freshness</th><th>budget</th></tr></thead>
+    <tbody><tr><td class='mono'>2026-W26</td><td><span class="pill human">AWAITING_HUMAN</span><div class='muted small'>human checkpoint pending — NPS −4.2 with detractors +26% WoW (irreversible: stakeholder digest)</div></td><td class='center'>0</td><td class='center'>7/6</td><td><span class="badge">6 recomputed · 0 copied · 0 def-dep</span></td><td><span class="badge ok-bg">1 fresh</span></td><td><span class="meter">loops 2/6</span></td></tr><tr><td class='mono'>2026-W25</td><td><span class="pill ok">CONVERGED</span><div class='muted small'>both gates pass, no new findings</div></td><td class='center'>0</td><td class='center'>8/6</td><td><span class="badge">6 recomputed · 0 copied · 0 def-dep</span></td><td><span class="badge ok-bg">1 fresh</span></td><td><span class="meter">loops 2/6</span></td></tr><tr><td class='mono'>2026-W24</td><td><span class="pill ok">CONVERGED</span><div class='muted small'>both gates pass, no new findings</div></td><td class='center'>0</td><td class='center'>7/6</td><td><span class="badge">6 recomputed · 0 copied · 0 def-dep</span></td><td><span class="badge ok-bg">1 fresh</span></td><td><span class="meter">loops 3/6</span></td></tr><tr><td class='mono'>2026-W23</td><td><span class="pill ok">CONVERGED</span><div class='muted small'>both gates pass, no new findings</div></td><td class='center'>0</td><td class='center'>7/6</td><td><span class="badge">6 recomputed · 0 copied · 0 def-dep</span></td><td><span class="badge ok-bg">1 fresh</span></td><td><span class="meter">loops 2/6</span></td></tr></tbody></table>
+  </section>
+  <p class="muted small">CONVERGED is the only green. CAPPED / ESCALATE /
+   AWAITING_HUMAN are never rendered as done. Color = typed verdict, not verifier exit.</p>
+</body></html>

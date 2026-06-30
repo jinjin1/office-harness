@@ -1,0 +1,46 @@
+{
+  "_doc": "Declarative verifier config. No bespoke Python — edit this JSON. Keep only the checks your router bucket needs. Full menu + field reference: docs/ENGINE.md. Custom metric formulas are plain arithmetic over source column names.",
+  "name": "<task-slug>",
+  "router_bucket": "<A|B|C|D or mix>",
+  "output": "runs/<output-file>.md",
+
+  "_checks": "Enable the subset for your bucket: numeric_recompute, citation, coverage, schema, membership, freshness.",
+  "checks": ["schema", "numeric_recompute"],
+
+  "schema": {
+    "required_headings": ["<exact heading text>"],
+    "_min_rows": "Keep min_rows >= 1 so an empty pull (e.g. a wrong /harness-pull connector identifier — Gmail label:<id> instead of label:<name>) FAILS here instead of passing as 'fresh but empty'. max_rows is optional — add it only when you want an upper bound (max_rows:0 would reject every non-empty table).",
+    "tables": [
+      {
+        "heading": "<exact heading text>",
+        "columns": 3,
+        "min_rows": 1,
+        "label_col": 0,
+        "required_labels": ["<row label 1>", "<row label 2>"]
+      }
+    ],
+    "_prose_format": "Optional document-level rules for prose outputs (FIXABLE). forbidden_patterns must NOT appear; required_patterns must appear >= min_count.",
+    "forbidden_patterns": [{"pattern": "[—–]", "label": "em/en dash (AI-slop)"}, {"pattern": "[☀-➿🀀-🯿]", "label": "emoji"}],
+    "required_patterns": [{"pattern": "^\\s*\\d+\\.\\s", "label": "numbered paragraph", "min_count": 3}]
+  },
+
+  "numeric_recompute": {
+    "source": "data/<source>.csv",
+    "key_column": "<column that selects a period/row, or omit>",
+    "current": "<key for current period>",
+    "previous": "<key for prior period>",
+    "direction_screen": true,
+    "claim_table": {"heading": "<exact heading text>", "label_col": 0, "value_col": 1, "wow_col": 2},
+    "tolerance": {"count": 5.0, "ratio": 0.15, "points": 0.15, "wow": 0.15},
+    "metrics": [
+      {"label": "<row label>", "formula": "<arithmetic over columns>", "kind": "count|ratio|points", "wow": "pct|pp|abs"}
+    ]
+  },
+
+  "_optional_examples": {
+    "coverage":   {"source": "data/<x>.csv", "key_field": "<id col>", "filters": [{"field": "<col>", "op": "!=", "value": "Done"}]},
+    "citation":   {"snapshots": ["data/<src>.md"], "min_verbatim": 12, "exclude_heading": "<verification heading to skip>"},
+    "membership": {"vocabularies": [{"heading": "<table>", "col": 1, "allowed": ["<term>"]}], "definition_version": {"defs_file": "defs.json", "expected_sha256": "<hash>", "version": "v1"}},
+    "freshness":  {"sources": [{"path": "data/<x>.csv", "role": "data", "as_of": "<ISO date>", "freshness_max_age_days": 7}], "joins": [{"left": "data/a.csv", "right": "data/b.csv", "key": "<col>", "cardinality": "1:1"}]}
+  }
+}

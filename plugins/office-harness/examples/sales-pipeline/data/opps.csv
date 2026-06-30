@@ -1,0 +1,8 @@
+opp_id,account,stage,amount_usd
+O-101,Acme,Qualified,40000
+O-102,Globex,Proposal,80000
+O-103,Initech,Negotiation,120000
+O-104,Umbrella,Prospect,20000
+O-105,Stark,ClosedWon,150000
+O-106,Wayne,ClosedLost,60000
+O-107,Hooli,Proposal,50000

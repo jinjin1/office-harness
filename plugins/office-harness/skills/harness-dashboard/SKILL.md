@@ -1,6 +1,6 @@
 ---
 name: harness-dashboard
-description: Generate or refresh an office-harness control dashboard (dashboard.html) from the harness's runs/*.json records. Renders a verdict-driven view — CONVERGED is the only green; CAPPED/ESCALATE/AWAITING_HUMAN show amber/red/purple with reasons — plus provenance badges, per-source freshness, budget burn, a human-checkpoint queue, and an eval-total trend. Use to see the state of a running harness or after /harness-run. Triggers: "/harness-dashboard", "show the harness dashboard", "대시보드 만들어", "관제 화면", "refresh the dashboard".
+description: "Generate or refresh an office-harness control dashboard (dashboard.html) from the harness's runs/*.json records. Renders a verdict-driven view — CONVERGED is the only green; CAPPED/ESCALATE/AWAITING_HUMAN show amber/red/purple with reasons — plus provenance badges, per-source freshness, budget burn, a human-checkpoint queue, and an eval-total trend. Use to see the state of a running harness or after /harness-run. Triggers: \"/harness-dashboard\", \"show the harness dashboard\", \"대시보드 만들어\", \"관제 화면\", \"refresh the dashboard\"."
 ---
 
 # /harness-dashboard — the control surface

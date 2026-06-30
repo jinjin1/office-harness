@@ -1,6 +1,6 @@
 ---
 name: harness-schedule
-description: Set up an office-harness to run automatically on a cadence (cron) with an as_of-window skip, a concurrency lock, and dated archives — so a recurring deliverable is produced without re-running on stale data. Use to automate a built, verified harness on a weekly/monthly schedule. Triggers: "/harness-schedule", "run this harness every week", "schedule the harness", "cron the report", "자동 실행", "매주 돌려".
+description: "Set up an office-harness to run automatically on a cadence (cron) with an as_of-window skip, a concurrency lock, and dated archives — so a recurring deliverable is produced without re-running on stale data. Use to automate a built, verified harness on a weekly/monthly schedule. Triggers: \"/harness-schedule\", \"run this harness every week\", \"schedule the harness\", \"cron the report\", \"자동 실행\", \"매주 돌려\"."
 ---
 
 # /harness-schedule — run the harness on a cadence (honestly)

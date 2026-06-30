@@ -1,6 +1,6 @@
 ---
 name: harness-run
-description: Execute one run of an office-harness — the agent produces the output, the deterministic verifier runs, fixable failures are retried within budget, the separated evaluator scores, and a typed verdict (CONVERGED / CAPPED / ESCALATE / AWAITING_HUMAN) is computed and recorded to runs/<id>.json. Enforces that "done" requires BOTH gates, and stops at a human checkpoint for irreversible outputs. Use to run/produce the deliverable once the harness is built. Triggers: "/harness-run", "run the harness", "produce this week's report", "하니스 실행", "이번 주 리뷰 생성".
+description: "Execute one run of an office-harness — the agent produces the output, the deterministic verifier runs, fixable failures are retried within budget, the separated evaluator scores, and a typed verdict (CONVERGED / CAPPED / ESCALATE / AWAITING_HUMAN) is computed and recorded to runs/<id>.json. Enforces that \"done\" requires BOTH gates, and stops at a human checkpoint for irreversible outputs. Use to run/produce the deliverable once the harness is built. Triggers: \"/harness-run\", \"run the harness\", \"produce this week's report\", \"하니스 실행\", \"이번 주 리뷰 생성\"."
 ---
 
 # /harness-run — execute the loop (only CONVERGED is done)

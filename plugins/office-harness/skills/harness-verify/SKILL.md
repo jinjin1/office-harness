@@ -1,6 +1,6 @@
 ---
 name: harness-verify
-description: Build and dry-run the deterministic verifier for an office-harness by filling a declarative config (no bespoke Python) and running the shared engine. Selects the applicable checks from the 6-check menu based on the task's router bucket, then meta-verifies bidirectionally (known-good must exit 0, known-bad must exit 1/2). Use after /harness-goal, or when a harness's verify config needs writing, fixing, or re-running. Triggers: "/harness-verify", "build the verifier", "verify config 작성", "검증자 만들기", "run the verifier".
+description: "Build and dry-run the deterministic verifier for an office-harness by filling a declarative config (no bespoke Python) and running the shared engine. Selects the applicable checks from the 6-check menu based on the task's router bucket, then meta-verifies bidirectionally (known-good must exit 0, known-bad must exit 1/2). Use after /harness-goal, or when a harness's verify config needs writing, fixing, or re-running. Triggers: \"/harness-verify\", \"build the verifier\", \"verify config 작성\", \"검증자 만들기\", \"run the verifier\"."
 ---
 
 # /harness-verify — the deterministic gate (declarative, no bespoke code)

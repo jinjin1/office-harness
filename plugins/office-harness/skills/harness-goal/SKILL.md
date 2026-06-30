@@ -1,6 +1,6 @@
 ---
 name: harness-goal
-description: Turn a scaffolded office-harness draft into a GOAL.md contract. Defines end state, the machine-checkable region (fixed format), the Declared-Basis block for method-dependent numbers, coverage predicates, budget, the two-gate definition of done, and any human checkpoint. Use after /harness-init, or whenever a harness's GOAL.md contract needs writing or tightening. Triggers: "/harness-goal", "write the GOAL contract", "GOAL.md 작성", "계약 정의".
+description: "Turn a scaffolded office-harness draft into a GOAL.md contract. Defines end state, the machine-checkable region (fixed format), the Declared-Basis block for method-dependent numbers, coverage predicates, budget, the two-gate definition of done, and any human checkpoint. Use after /harness-init, or whenever a harness's GOAL.md contract needs writing or tightening. Triggers: \"/harness-goal\", \"write the GOAL contract\", \"GOAL.md 작성\", \"계약 정의\"."
 ---
 
 # /harness-goal — write the contract

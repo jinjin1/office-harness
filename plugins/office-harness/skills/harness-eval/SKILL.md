@@ -1,6 +1,6 @@
 ---
 name: harness-eval
-description: Build the EVAL.md judgment rubric for an office-harness — the gate that scores what the deterministic verifier cannot (insight, causality, decision-usefulness, honesty). Uses reference-anchored scoring (weak/good fixtures), a calibration gate, an honesty hard-floor, source-grounded judging, and panel-of-N median scoring. Use after /harness-verify, or when a harness's rubric needs writing or calibrating. Triggers: "/harness-eval", "build the rubric", "EVAL.md 작성", "평가자 만들기", "calibrate the rubric".
+description: "Build the EVAL.md judgment rubric for an office-harness — the gate that scores what the deterministic verifier cannot (insight, causality, decision-usefulness, honesty). Uses reference-anchored scoring (weak/good fixtures), a calibration gate, an honesty hard-floor, source-grounded judging, and panel-of-N median scoring. Use after /harness-verify, or when a harness's rubric needs writing or calibrating. Triggers: \"/harness-eval\", \"build the rubric\", \"EVAL.md 작성\", \"평가자 만들기\", \"calibrate the rubric\"."
 ---
 
 # /harness-eval — the judgment gate

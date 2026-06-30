@@ -1,6 +1,6 @@
 ---
 name: harness-learn
-description: Mine an office-harness's runs/*.json for recurring mistakes and promote them to role-keyed learned rules in CLAUDE.md with a double guard (a code check + a memory rule). Promotion is deterministic — a mistake qualifies only when the same failure signature recurs in K≥3 distinct runs. Use after several runs have accumulated, during a retrospective, or when the same error keeps reappearing. Triggers: "/harness-learn", "mine the runs", "promote a learned rule", "학습된 룰", "반복 실수 정리", "retro".
+description: "Mine an office-harness's runs/*.json for recurring mistakes and promote them to role-keyed learned rules in CLAUDE.md with a double guard (a code check + a memory rule). Promotion is deterministic — a mistake qualifies only when the same failure signature recurs in K≥3 distinct runs. Use after several runs have accumulated, during a retrospective, or when the same error keeps reappearing. Triggers: \"/harness-learn\", \"mine the runs\", \"promote a learned rule\", \"학습된 룰\", \"반복 실수 정리\", \"retro\"."
 ---
 
 # /harness-learn — promote recurring mistakes into guarded rules

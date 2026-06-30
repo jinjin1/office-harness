@@ -1,6 +1,6 @@
 ---
 name: harness-init
-description: Start building an office-harness for a recurring office task. Interviews the user about their task, classifies it on the verifiable↔judgment spectrum (Router buckets A/B/C/D), honestly flags weak automation candidates, and scaffolds the harness folder. Use when a user wants to hand a recurring deliverable (weekly report, pipeline summary, ticket digest, metrics review, etc.) to an agent and have its completion judged by gates rather than the model's self-report. Triggers: "harness 만들기", "build a harness", "automate my weekly report", "오피스 하니스", "/harness-init".
+description: "Start building an office-harness for a recurring office task. Interviews the user about their task, classifies it on the verifiable↔judgment spectrum (Router buckets A/B/C/D), honestly flags weak automation candidates, and scaffolds the harness folder. Use when a user wants to hand a recurring deliverable (weekly report, pipeline summary, ticket digest, metrics review, etc.) to an agent and have its completion judged by gates rather than the model's self-report. Triggers: \"harness 만들기\", \"build a harness\", \"automate my weekly report\", \"오피스 하니스\", \"/harness-init\"."
 ---
 
 # /harness-init — interview, route, scaffold

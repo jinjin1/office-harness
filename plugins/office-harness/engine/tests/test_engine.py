@@ -12,8 +12,9 @@ from pathlib import Path
 
 from harness_verify.checks import (citation, coverage, freshness, membership,
                                    numeric, numeric_closure, schema)
-from harness_verify.checks.base import ESCALATE, FIXABLE, OK
+from harness_verify.checks.base import ESCALATE, FIXABLE, OK, clip
 from harness_verify.formula import FormulaError, evaluate
+from harness_verify.sources import SourceError, resolve_source
 
 
 def _write(d: Path, name: str, text: str) -> Path:
@@ -38,6 +39,14 @@ class FormulaTest(unittest.TestCase):
             evaluate("__import__('os').system('x')", {})
         with self.assertRaises(FormulaError):
             evaluate("nope + 1", {"yes": 1})
+
+    def test_overflow_is_formula_error_not_crash(self):
+        # a runaway ** must ESCALATE as a FormulaError, not raise OverflowError
+        # out of the engine (M1). numeric.run only catches FormulaError.
+        with self.assertRaises(FormulaError):
+            evaluate("a ** a ** 6", {"a": 99})
+        with self.assertRaises(FormulaError):
+            evaluate("(-a) ** 0.5", {"a": 2})   # non-real result, not a metric
 
 
 class NumericTest(unittest.TestCase):
@@ -77,6 +86,16 @@ class NumericTest(unittest.TestCase):
     def test_missing_table_escalates(self):
         r = numeric.run(self.cfg, "# r\n\nno table here\n", self.d)
         self.assertEqual(r.severity(), ESCALATE)
+
+    def test_overflow_formula_escalates_not_crash(self):
+        # a runaway ** in a config formula must ESCALATE (FORMULA-ERROR), not
+        # crash the verifier with an OverflowError (M1).
+        cfg = dict(self.cfg, metrics=[
+            {"label": "NPS", "formula": "promoters ** promoters ** responses",
+             "kind": "points", "wow": "abs"}])
+        r = numeric.run(cfg, self._out("1", "1", "x"), self.d)
+        self.assertEqual(r.severity(), ESCALATE)
+        self.assertTrue(any(f.code == "FORMULA-ERROR" for f in r.findings))
 
 
 class SchemaTest(unittest.TestCase):
@@ -390,6 +409,91 @@ class NumericClosureTest(unittest.TestCase):
         # slide numbers / ordinals are not figures → no false positive
         r = numeric_closure.run(self.cfg, self._out("See slide 3; the top 2 deals matter."), self.d)
         self.assertEqual(r.severity(), OK)
+
+
+class PathContainmentTest(unittest.TestCase):
+    """A config / manifest from an untrusted harness folder must not read files
+    *outside* the harness root via an absolute path or ``..`` (H2). The resolver
+    refuses to escape, and each loader turns the escape into an ESCALATE finding
+    rather than disclosing the file's contents."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp())
+        # a "secret" snapshot living OUTSIDE the harness root, in its own temp dir
+        outside_dir = Path(tempfile.mkdtemp())
+        self.secret = outside_dir / "secret.csv"
+        self.secret.write_text(
+            "week,promoters,detractors,responses\nW1,1,1,1\n", encoding="utf-8")
+
+    # — the resolver itself —
+    def test_resolver_rejects_absolute_and_dotdot(self):
+        with self.assertRaises(SourceError):
+            resolve_source(self.d, str(self.secret))          # absolute escape
+        with self.assertRaises(SourceError):
+            resolve_source(self.d, "../../../../etc/passwd")  # traversal escape
+        # a legitimate in-root relative path resolves fine
+        inside = resolve_source(self.d, "data/m.csv")
+        self.assertTrue(str(inside).startswith(str(self.d.resolve())))
+
+    # — every loader site converts an escape into ESCALATE, never a read —
+    def test_coverage_escape_escalates(self):
+        r = coverage.run({"source": str(self.secret), "key_field": "week"},
+                         "anything", self.d)
+        self.assertEqual(r.severity(), ESCALATE)
+        self.assertTrue(any("escapes the harness root" in f.message for f in r.findings))
+
+    def test_numeric_escape_escalates(self):
+        r = numeric.run({"source": str(self.secret), "key_column": "week",
+                         "current": "W1", "previous": "W1"}, "# r\n", self.d)
+        self.assertEqual(r.severity(), ESCALATE)
+
+    def test_freshness_source_escape_escalates(self):
+        r = freshness.run(
+            {"sources": [{"path": str(self.secret), "as_of": "2026-06-28"}]},
+            "# r\n", self.d)
+        self.assertEqual(r.severity(), ESCALATE)
+        self.assertTrue(any("escapes the harness root" in f.message for f in r.findings))
+
+    def test_membership_defs_escape_escalates(self):
+        r = membership.run({"definition_version": {"defs_file": str(self.secret)}},
+                           "# r\n", self.d)
+        self.assertEqual(r.severity(), ESCALATE)
+        self.assertTrue(any("escapes the harness root" in f.message for f in r.findings))
+
+    def test_citation_snapshot_escape_escalates(self):
+        # a malicious snapshots allowlist pointing at an out-of-root file, cited by
+        # the deliverable, must not be read — the resolver refuses the escape.
+        cfg = {"snapshots": ["../secret.csv"], "min_verbatim": 4,
+               "require_anchor_if": r"\bclaim\b"}
+        out = "# r\n\nA claim. [src: ../secret.csv#L1-L2]\n"
+        r = citation.run(cfg, out, self.d)
+        self.assertEqual(r.severity(), ESCALATE)
+        self.assertTrue(any("escapes the harness root" in f.message for f in r.findings))
+
+
+class RedactionTest(unittest.TestCase):
+    """Findings cap source-derived values so a row/body can't dump unbounded
+    (possibly personal) content into the persisted run record / dashboard (F3)."""
+
+    def test_clip_keeps_short_caps_long(self):
+        self.assertEqual(clip("Done"), "'Done'")
+        long = clip("z" * 500)
+        self.assertLessEqual(len(long), 50)
+        self.assertTrue(long.endswith("…"))
+
+    def test_membership_oov_does_not_dump_full_value(self):
+        d = Path(tempfile.mkdtemp())
+        secret = "John Q. Public <john@example.com> " + "z" * 300
+        cfg = {"vocabularies": [{"allowed": ["Open", "Done"], "col": 1,
+                                 "heading": "Items"}]}
+        out = f"## Items\n| id | status |\n| --- | --- |\n| A | {secret} |\n"
+        r = membership.run(cfg, out, d)
+        self.assertEqual(r.severity(), ESCALATE)
+        self.assertTrue(any(f.code == "OOV" for f in r.findings))
+        # neither the message nor the locus carries the unbounded body
+        for f in r.findings:
+            self.assertNotIn("z" * 300, f.message)
+            self.assertNotIn("z" * 300, f.locus)
 
 
 if __name__ == "__main__":

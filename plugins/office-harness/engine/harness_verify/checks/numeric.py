@@ -16,7 +16,8 @@ import re
 from pathlib import Path
 
 from ..formula import FormulaError, evaluate
-from ..sources import load_csv_rows, parse_markdown_table, split_sentences, to_number
+from ..sources import (load_csv_rows, parse_markdown_table, resolve_source,
+                       split_sentences, to_number)
 from .base import ESCALATE, FIXABLE, CheckResult, Finding
 
 _TOL_DEFAULT = {"count": 5.0, "ratio": 0.15, "points": 0.15, "wow": 0.15}
@@ -51,10 +52,10 @@ def run(cfg: dict, output_text: str, base_dir: Path, now=None) -> CheckResult:
     tol = {**_TOL_DEFAULT, **cfg.get("tolerance", {})}
 
     # --- recompute truth from the snapshot --------------------------------- #
-    source = base_dir / cfg["source"]
     key_col = cfg.get("key_column")
     cur_key, prev_key = cfg["current"], cfg["previous"]
     try:
+        source = resolve_source(base_dir, cfg["source"])
         _, index = load_csv_rows(source, key_col)
     except Exception as exc:  # SourceError or csv issues → can't run
         result.add(Finding("numeric_recompute", ESCALATE, "SOURCE-ERROR", str(exc)))

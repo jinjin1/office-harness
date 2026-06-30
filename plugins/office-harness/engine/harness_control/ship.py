@@ -168,11 +168,32 @@ def _reverify(config, artifact_text, base_dir, now):
 
 
 # ── markdown → HTML (compact, defensive; presentation only, never gates) ──────
+# A link's URL scheme is allowlisted before it becomes an href. The deliverable
+# body is agent output derived from connector data (Gmail/Slack/Notion), which is
+# attacker-influenceable, and the shipped .html is opened/forwarded by humans — so
+# a markdown link must not smuggle a javascript:/data: URL into the share package.
+_URL_SCHEME = re.compile(r"^([a-z][a-z0-9+.\-]*):", re.I)
+_SAFE_SCHEMES = ("http", "https", "mailto")
+
+
+def _safe_link(m):
+    """Render a markdown link only if its scheme is safe; else keep the text, drop
+    the anchor. ``text``/``url`` are already HTML-escaped (see ``_inline``)."""
+    text, url = m.group(1), m.group(2)
+    # Browsers ignore embedded control/space chars when sniffing the scheme
+    # (e.g. ``java\tscript:``), so strip them before the allowlist check.
+    probe = re.sub(r"[\x00-\x20]", "", url)
+    sch = _URL_SCHEME.match(probe)
+    if sch and sch.group(1).lower() not in _SAFE_SCHEMES:
+        return text
+    return f'<a href="{url}">{text}</a>'
+
+
 _INLINE = (
     (re.compile(r"\*\*(.+?)\*\*"), r"<strong>\1</strong>"),
     (re.compile(r"`([^`]+?)`"), r"<code>\1</code>"),
     (re.compile(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])"), r"<em>\1</em>"),
-    (re.compile(r"\[([^\]]+?)\]\(([^)]+?)\)"), r'<a href="\2">\1</a>'),
+    (re.compile(r"\[([^\]]+?)\]\(([^)]+?)\)"), _safe_link),
 )
 
 

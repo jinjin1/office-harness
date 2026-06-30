@@ -281,6 +281,25 @@ class ShipTest(unittest.TestCase):
         self.assertIn("&lt;script&gt;", doc)       # injection escaped
         self.assertNotIn("<script>x", doc)
 
+    def test_html_neutralizes_unsafe_link_schemes(self):
+        # Connector-derived markdown can carry javascript:/data: links, and the
+        # shipped HTML is opened/forwarded by humans — unsafe schemes must not
+        # become hrefs (H1). Safe http/mailto/relative links still render.
+        body = ("[click me](javascript:alert(document.cookie))\n\n"
+                "[evil](data:text/html,<b>x</b>)\n\n"
+                "[docs](https://example.com/x)\n\n"
+                "[mail](mailto:a@b.com)\n\n[src](data/m.csv#L1)\n")
+        doc = ship.render_html(body, record=self._record(),
+                               gate_result=ship.gate(self._record(), self.ART,
+                                                      config=self.CFG, base_dir=self.d),
+                               now="2026-06-29")
+        self.assertNotIn("javascript:", doc)              # scheme dropped entirely
+        self.assertNotIn('href="data:', doc)
+        self.assertIn("click me", doc)                    # link text preserved
+        self.assertIn('href="https://example.com/x"', doc)
+        self.assertIn('href="mailto:a@b.com"', doc)
+        self.assertIn('href="data/m.csv#L1"', doc)        # relative link survives
+
     def test_eml_valid_and_deterministic(self):
         a = ship.build_eml("<p>hi</p>", subject="S", to="a@b.com", run_id="W1",
                            seed="abc123", now="2026-06-29")

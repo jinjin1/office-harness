@@ -21,6 +21,24 @@ class SourceError(Exception):
     """Raised when a declared source is missing or malformed — ESCALATE."""
 
 
+def resolve_source(base_dir, rel) -> Path:
+    """Resolve a config-declared source path *under* ``base_dir``, refusing to escape it.
+
+    The engine only ever reads snapshots that live inside the harness folder. A
+    config / sources.json from an *untrusted* harness folder must not be able to
+    read arbitrary files via an absolute path (``/etc/passwd``) or ``..`` — that
+    would turn the verifier (and ship's re-verify, which re-runs these very checks
+    against the shipping bytes) into a file-disclosure primitive. Raises
+    SourceError on escape — a malformed source, not a crash. ``.resolve()`` also
+    collapses any symlink that would lead outside the root.
+    """
+    base = Path(base_dir).resolve()
+    target = (base / str(rel)).resolve()
+    if target != base and base not in target.parents:
+        raise SourceError(f"source path escapes the harness root: {str(rel)!r}")
+    return target
+
+
 # --------------------------------------------------------------------------- #
 # Source snapshots
 # --------------------------------------------------------------------------- #

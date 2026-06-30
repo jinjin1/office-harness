@@ -64,9 +64,16 @@ def _eval_node(node, variables: dict, expr: str) -> float:
         left = _eval_node(node.left, variables, expr)
         right = _eval_node(node.right, variables, expr)
         try:
-            return _BINOPS[type(node.op)](left, right)
+            result = _BINOPS[type(node.op)](left, right)
         except ZeroDivisionError as exc:
             raise FormulaError(f"division by zero in formula {expr!r}") from exc
+        except (OverflowError, ValueError) as exc:
+            # e.g. a runaway ``**`` (2.0 ** 1e9) — ESCALATE, don't crash the engine.
+            raise FormulaError(f"numeric overflow in formula {expr!r}: {exc}") from exc
+        if isinstance(result, complex):
+            # e.g. a fractional power of a negative base; not a real metric value.
+            raise FormulaError(f"non-real result in formula {expr!r}")
+        return result
     if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARYOPS:
         return _UNARYOPS[type(node.op)](_eval_node(node.operand, variables, expr))
     raise FormulaError(

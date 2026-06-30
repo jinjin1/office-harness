@@ -1,0 +1,18 @@
+# office-harness — keep personal data OUT of git.
+#
+# data/, runs/, ship/ and the rendered dashboard hold snapshots of real
+# email / customer / people data pulled by /harness-pull and the artifacts
+# shipped from them. They are private to you — do not commit or publish them.
+# (If you deliberately want to version *synthetic* example data or share run
+# records with your team, remove the relevant line below.)
+data/
+runs/
+ship/
+dashboard.html
+*.eml
+*.pdf
+
+# Python — the vendored engine
+__pycache__/
+*.py[cod]
+.pytest_cache/

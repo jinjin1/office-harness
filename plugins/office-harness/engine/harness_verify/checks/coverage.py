@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from ..sources import find_heading, load_csv_rows, load_json
+from ..sources import find_heading, load_csv_rows, load_json, resolve_source
 from .base import ESCALATE, FIXABLE, CheckResult, Finding
 
 _OPS = {
@@ -43,10 +43,10 @@ def _num(x):
 
 def run(cfg: dict, output_text: str, base_dir: Path, now=None) -> CheckResult:
     result = CheckResult(check="coverage")
-    source = base_dir / cfg["source"]
     key_field = cfg["key_field"]
 
     try:
+        source = resolve_source(base_dir, cfg["source"])
         if cfg.get("format", "csv") == "json":
             rows = load_json(source)
         else:

@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from ..sources import find_heading, split_sentences
+from ..sources import SourceError, find_heading, resolve_source, split_sentences
 from .base import ESCALATE, FIXABLE, CheckResult, Finding
 
 _ANCHOR_RE_DEFAULT = r"\[src:\s*([^\]]+)\]"
@@ -97,7 +97,12 @@ def _resolve(target, snapshots, base_dir, cache, result):
         return None
     if target in cache:
         return cache[target]
-    path = base_dir / fname
+    try:
+        path = resolve_source(base_dir, fname)
+    except SourceError:
+        result.add(Finding("citation", ESCALATE, "DEAD-ANCHOR",
+                           f"snapshot {fname!r} escapes the harness root"))
+        return None
     if not path.exists():
         result.add(Finding("citation", ESCALATE, "DEAD-ANCHOR",
                            f"snapshot file {fname!r} not found on disk"))
